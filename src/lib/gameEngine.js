@@ -1,5 +1,6 @@
 import { ITEMS, SIZE, LEVELS, ZONES, OBSTACLE_CONFIGS, OBSTACLE_INTROS } from './constants';
 import { computeMatchXP, getComboTier, xpForNextLevel } from './gameUtils';
+import { playSound } from './sfx';
 
 export class GameEngine {
   constructor(boardEl, boardWrapEl, dispatch) {
@@ -269,6 +270,7 @@ export class GameEngine {
     [this.grid[r1][c1], this.grid[r2][c2]] = [this.grid[r2][c2], this.grid[r1][c1]];
     this.moves--;
     this.refreshCells([[r1,c1],[r2,c2]]);
+    playSound('swap');
     this.syncUI();
     await this.wait(220);
     const matches = this.findAllMatches();
@@ -338,7 +340,13 @@ export class GameEngine {
       chain++;
       let stepXP = 0;
       for (const g of groups) stepXP += computeMatchXP(g.size, chain);
-      if (chain >= 2) this.triggerComboFeedback(chain);
+      let hadFourMatch = false;
+      if (chain >= 2) {
+        this.triggerComboFeedback(chain);
+        playSound(`combo:${chain}`);
+      } else {
+        playSound('match');
+      }
       const allMatchedCells = [];
       for (const g of groups) {
         for (const m of g.cells) {
@@ -347,8 +355,12 @@ export class GameEngine {
           this.getCell(m.r, m.c).classList.add('matched');
           allMatchedCells.push(m);
         }
-        if (g.size === 4) this.showFourMatchBonus(g.cells[0].r, g.cells[0].c, this.grid[g.cells[0].r][g.cells[0].c]);
+        if (g.size === 4) {
+          this.showFourMatchBonus(g.cells[0].r, g.cells[0].c, this.grid[g.cells[0].r][g.cells[0].c]);
+          hadFourMatch = true;
+        }
       }
+      if (hadFourMatch) playSound('bestMatch');
       this.syncUI();
       this.showXPGain(stepXP, chain);
       await this.wait(380);
@@ -375,6 +387,9 @@ export class GameEngine {
 
   damageAdjacentObstacles(matchedCells) {
     const damaged = new Set();
+    let vineCleared = false;
+    let stoneHit = false;
+    let stoneBroke = false;
     for (const m of matchedCells) {
       const neighbors = [[m.r-1,m.c],[m.r+1,m.c],[m.r,m.c-1],[m.r,m.c+1]];
       for (const [nr, nc] of neighbors) {
@@ -387,16 +402,21 @@ export class GameEngine {
         if (obs.type === 'vine') {
           this.obstacles[nr][nc] = { type: 'vine', clearing: true };
           this.getCell(nr, nc).classList.add('cleared');
+          vineCleared = true;
         } else if (obs.type === 'stone') {
           obs.hp--;
           const cell = this.getCell(nr, nc);
           cell.classList.add('damaged');
           setTimeout(() => cell.classList.remove('damaged'), 400);
-          if (obs.hp <= 0) { this.obstacles[nr][nc] = { type: 'stone', clearing: true }; cell.classList.add('cleared'); }
-          else { cell.classList.add('cracked'); const hpEl = cell.querySelector('.stone-hp'); if (hpEl) hpEl.textContent = '♥'.repeat(obs.hp); }
+          if (obs.hp <= 0) { this.obstacles[nr][nc] = { type: 'stone', clearing: true }; cell.classList.add('cleared'); stoneBroke = true; }
+          else { cell.classList.add('cracked'); const hpEl = cell.querySelector('.stone-hp'); if (hpEl) hpEl.textContent = '♥'.repeat(obs.hp); stoneHit = true; }
         }
       }
     }
+    // Prioritize the most impactful sound so we don't stack too many at once
+    if (stoneBroke) playSound('stoneBreak');
+    else if (vineCleared) playSound('vineBreak');
+    else if (stoneHit) playSound('stoneHit');
   }
 
   clearDestroyedObstacles() {
@@ -463,6 +483,7 @@ export class GameEngine {
     }
     this.syncUI();
     if (leveled) {
+      playSound('levelUp');
       this.dispatch({ type: 'LEVEL_UP', playerLevel: this.playerLevel });
       await this.wait(900);
     }
@@ -509,14 +530,17 @@ export class GameEngine {
     this.restored[cfg.zone] = true;
     this.dispatch({ type: 'UPDATE_ZONES', restored: [...this.restored] });
     if (this.level + 1 >= LEVELS.length) {
+      playSound('victory');
       setTimeout(() => this.dispatch({ type: 'SHOW_MODAL', modal: 'victory', data: { restored: [...this.restored] } }), 900);
       return;
     }
+    playSound('levelComplete');
     const zone = ZONES[cfg.zone];
     this.dispatch({ type: 'SHOW_MODAL', modal: 'levelComplete', data: { zone, restored: [...this.restored] } });
   }
 
   loseLevel() {
+    playSound('lose');
     this.dispatch({ type: 'SHOW_MODAL', modal: 'lose', data: {} });
   }
 
@@ -562,6 +586,7 @@ export class GameEngine {
       const cell2 = this.getCell(hint.r2, hint.c2);
       cell1.style.background = 'rgba(168, 224, 99, 0.4)';
       cell2.style.background = 'rgba(168, 224, 99, 0.4)';
+      playSound('hint');
       await this.wait(600);
       [this.grid[hint.r1][hint.c1], this.grid[hint.r2][hint.c2]] = [this.grid[hint.r2][hint.c2], this.grid[hint.r1][hint.c1]];
       this.moves--;

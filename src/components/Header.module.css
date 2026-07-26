@@ -52,3 +52,33 @@
   border: 1px solid rgba(255,255,255,0.2);
   color: #f3f7e8;
 }
+
+.muteBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 50%;
+  color: #f3f7e8;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.muteBtn:hover {
+  background: rgba(255,255,255,0.2);
+  border-color: rgba(168,224,99,0.6);
+  transform: scale(1.05);
+}
+
+.muteBtn:active { transform: scale(0.95); }
+
+.muteBtn:focus-visible {
+  outline: 2px solid var(--accent-green, #a8e063);
+  outline-offset: 2px;
+}
