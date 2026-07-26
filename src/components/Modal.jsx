@@ -1,4 +1,5 @@
 'use client';
+import { useEffect, useState } from 'react';
 import { ZONES } from '@/lib/constants';
 import styles from './Modal.module.css';
 
@@ -20,18 +21,49 @@ function GardenPreview({ restored }) {
   );
 }
 
-export default function Modal({ type, visible, data, onAction }) {
+export default function Modal({ type, visible, data, initialName, playerName, onAction }) {
+  const [username, setUsername] = useState(initialName || '');
+  const normalizedUsername = username.trim().replace(/\s+/g, ' ');
+  const canStart = normalizedUsername.length >= 2;
+
+  useEffect(() => {
+    if (type === 'start') setUsername(initialName || '');
+  }, [initialName, type]);
+
+  const handleStart = (event) => {
+    event.preventDefault();
+    if (canStart) onAction('start', normalizedUsername);
+  };
+
   if (!visible) return null;
 
   if (type === 'start') return (
     <div className={styles.backdrop}>
-      <div className={styles.modal}>
-        <h2>The Blighted Garden</h2>
+      <div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="start-title">
+        <h2 id="start-title">The Blighted Garden</h2>
         <div className={styles.lore}>
           Long ago, a vibrant garden flourished beneath the Ancient Tree. But a creeping blight has drained its color and life. Only a Restorer — wielding the magic of matching essences — can awaken the ten sleeping zones and bring the garden back to bloom.
         </div>
         <p>Swap adjacent items to match three or more in a line. Earn XP from every match to grow stronger as a Restorer. Complete each level&#39;s collection targets before your moves run out to restore a zone of the garden.</p>
-        <button className={styles.btn} onClick={() => onAction('start')}>Begin Restoration</button>
+        <form className={styles.playerForm} onSubmit={handleStart}>
+          <label htmlFor="username">Choose your Restorer name</label>
+          <input
+            id="username"
+            className={styles.usernameInput}
+            type="text"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            minLength="2"
+            maxLength="20"
+            autoComplete="username"
+            autoFocus
+            required
+            aria-describedby="username-help"
+            placeholder="e.g. Mosskeeper"
+          />
+          <span id="username-help" className={styles.inputHelp}>2–20 characters</span>
+          <button className={styles.btn} type="submit" disabled={!canStart}>Begin Restoration</button>
+        </form>
       </div>
     </div>
   );
@@ -96,7 +128,7 @@ export default function Modal({ type, visible, data, onAction }) {
       <div className={styles.backdrop}>
         <div className={styles.modal}>
           <h2>🌸 The Garden Lives Again 🌸</h2>
-          <p>All ten zones have been restored. Blossoms unfurl, crystals gleam, and the Ancient Tree sings once more. You are the true Restorer.</p>
+          <p>All ten zones have been restored. Blossoms unfurl, crystals gleam, and the Ancient Tree sings once more. {playerName || 'You'} are the true Restorer.</p>
           <GardenPreview restored={restored} />
           <button className={styles.btn} onClick={() => onAction('restart')}>Begin Anew</button>
         </div>

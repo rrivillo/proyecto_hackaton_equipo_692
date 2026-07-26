@@ -41,6 +41,47 @@
   font-size: 13px;
 }
 
+.playerForm {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 18px;
+  text-align: left;
+}
+
+.playerForm label {
+  color: #f3f7e8;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.usernameInput {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid rgba(168,224,99,0.55);
+  border-radius: 10px;
+  outline: none;
+  background: rgba(0,0,0,0.25);
+  color: #f3f7e8;
+  font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.usernameInput::placeholder { color: rgba(243,247,232,0.45); }
+.usernameInput:focus {
+  border-color: #a8e063;
+  box-shadow: 0 0 0 3px rgba(168,224,99,0.18);
+}
+
+.inputHelp {
+  margin-bottom: 7px;
+  color: rgba(243,247,232,0.65);
+  font-size: 11px;
+}
+
+.playerForm .btn { align-self: center; }
+
 .btn {
   display: inline-block;
   padding: 12px 26px;
@@ -56,8 +97,9 @@
   letter-spacing: 0.3px;
 }
 
-.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(86,171,47,0.55); }
-.btn:active { transform: translateY(0); }
+.btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(86,171,47,0.55); }
+.btn:active:not(:disabled) { transform: translateY(0); }
+.btn:disabled { cursor: not-allowed; opacity: 0.45; box-shadow: none; }
 
 .secondary {
   background: linear-gradient(135deg,#ffd966,#e0a829);
