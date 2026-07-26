@@ -1,0 +1,77 @@
+.garden {
+  background: linear-gradient(145deg, rgba(30,60,40,0.7), rgba(15,30,20,0.7));
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 16px;
+  padding: 14px;
+  color: #f3f7e8;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.garden h2 {
+  font-size: 16px;
+  letter-spacing: 0.5px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+  padding-bottom: 8px;
+}
+
+.zones { display: flex; flex-direction: column; gap: 8px; }
+
+.zone {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(0,0,0,0.25);
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: all 0.8s ease;
+  filter: grayscale(100%) brightness(0.55);
+}
+
+.restored {
+  filter: grayscale(0%) brightness(1);
+  border-color: rgba(255,230,120,0.4);
+  box-shadow: 0 0 14px rgba(255,230,120,0.25);
+}
+
+.zoneIcon {
+  width: 48px; height: 48px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.z1 .zoneIcon { background: linear-gradient(135deg,#6b8e3d,#3e5a1f); }
+.z2 .zoneIcon { background: linear-gradient(135deg,#a0522d,#5a2d12); }
+.z3 .zoneIcon { background: linear-gradient(135deg,#e88ab3,#a04070); }
+.z4 .zoneIcon { background: linear-gradient(135deg,#c9a24a,#7a5a1c); }
+.z5 .zoneIcon { background: linear-gradient(135deg,#7ec8e3,#2f6a9c); }
+.z6 .zoneIcon { background: linear-gradient(135deg,#6b7b4f,#3d4a2e); }
+.z7 .zoneIcon { background: linear-gradient(135deg,#d4a017,#8b6914); }
+.z8 .zoneIcon { background: linear-gradient(135deg,#6a4c93,#3a2d5c); }
+.z9 .zoneIcon { background: linear-gradient(135deg,#e8833a,#b35a20); }
+.z10 .zoneIcon { background: linear-gradient(135deg,#c94080,#7a2050); }
+
+.zoneInfo { flex: 1; min-width: 0; }
+.zoneName { font-size: 13px; font-weight: 600; }
+.zoneDesc { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+
+.zoneStatus {
+  font-size: 10px;
+  margin-top: 4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(0,0,0,0.3);
+  display: inline-block;
+}
+
+.restored .zoneStatus { background: rgba(120,200,80,0.3); color: #d8f5b0; }
+
+@media (max-width: 780px) {
+  .garden { max-height: 200px; overflow-y: auto; }
+}
