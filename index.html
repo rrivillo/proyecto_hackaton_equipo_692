@@ -918,6 +918,7 @@
       this.grid = [];
       this.obstacles = [];
       this.selected = null;
+      this.dragging = null;
       this.busy = false;
       this.moves = 0;
       this.collected = {};
@@ -1152,6 +1153,8 @@
             cell.appendChild(item);
           }
           cell.addEventListener('click', () => this.onCellClick(r, c));
+          cell.addEventListener('mousedown', (e) => this.onDragStart(e, r, c));
+          cell.addEventListener('touchstart', (e) => this.onDragStart(e, r, c), { passive: false });
           this.boardEl.appendChild(cell);
         }
       }
@@ -1159,6 +1162,86 @@
 
     getCell(r, c) {
       return this.boardEl.children[r * SIZE + c];
+    }
+
+    onDragStart(e, r, c) {
+      if (this.busy) return;
+      if (this.obstacles[r][c] !== null) return;
+      e.preventDefault();
+      this.dragging = { r, c };
+      this.dragStartX = e.clientX || e.touches[0].clientX;
+      this.dragStartY = e.clientY || e.touches[0].clientY;
+
+      const onMove = (ev) => {
+        ev.preventDefault();
+      };
+
+      const onEnd = (ev) => {
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onEnd);
+        document.removeEventListener('touchmove', onMove);
+        document.removeEventListener('touchend', onEnd);
+
+        if (!this.dragging) return;
+
+        let endX, endY;
+        if (ev.changedTouches) {
+          endX = ev.changedTouches[0].clientX;
+          endY = ev.changedTouches[0].clientY;
+        } else {
+          endX = ev.clientX;
+          endY = ev.clientY;
+        }
+
+        const dx = endX - this.dragStartX;
+        const dy = endY - this.dragStartY;
+        const absDx = Math.abs(dx);
+        const absDy = Math.abs(dy);
+
+        // Need minimum drag distance of 10px to register as a swipe
+        if (Math.max(absDx, absDy) < 10) {
+          this.dragging = null;
+          return;
+        }
+
+        let targetR = this.dragging.r;
+        let targetC = this.dragging.c;
+
+        if (absDx > absDy) {
+          targetC += dx > 0 ? 1 : -1;
+        } else {
+          targetR += dy > 0 ? 1 : -1;
+        }
+
+        // Validate target is within bounds
+        if (targetR < 0 || targetR >= SIZE || targetC < 0 || targetC >= SIZE) {
+          this.dragging = null;
+          return;
+        }
+
+        // Don't swap with obstacles
+        if (this.obstacles[targetR][targetC] !== null) {
+          this.dragging = null;
+          return;
+        }
+
+        const fromR = this.dragging.r;
+        const fromC = this.dragging.c;
+        this.dragging = null;
+
+        // Clear any existing selection
+        if (this.selected) {
+          this.getCell(this.selected.r, this.selected.c).classList.remove('selected');
+          this.selected = null;
+        }
+
+        this.trySwap(fromR, fromC, targetR, targetC);
+      };
+
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onEnd);
+      document.addEventListener('touchmove', onMove, { passive: false });
+      document.addEventListener('touchend', onEnd);
     }
 
     onCellClick(r, c) {
@@ -1199,9 +1282,6 @@
 
       const matches = this.findAllMatches();
       if (matches.length === 0) {
-        [this.grid[r1][c1], this.grid[r2][c2]] = [this.grid[r2][c2], this.grid[r1][c1]];
-        this.refreshCells([[r1,c1],[r2,c2]]);
-        await this.wait(220);
         this.busy = false;
         return;
       }
