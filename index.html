@@ -149,6 +149,7 @@
   }
   @media (max-width: 780px) {
     main { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+    .garden { max-height: 200px; overflow-y: auto; }
   }
 
   .board-wrap {
@@ -520,6 +521,11 @@
   .z3 .zone-icon { background: linear-gradient(135deg,#e88ab3,#a04070); }
   .z4 .zone-icon { background: linear-gradient(135deg,#c9a24a,#7a5a1c); }
   .z5 .zone-icon { background: linear-gradient(135deg,#7ec8e3,#2f6a9c); }
+  .z6 .zone-icon { background: linear-gradient(135deg,#6b7b4f,#3d4a2e); }
+  .z7 .zone-icon { background: linear-gradient(135deg,#d4a017,#8b6914); }
+  .z8 .zone-icon { background: linear-gradient(135deg,#6a4c93,#3a2d5c); }
+  .z9 .zone-icon { background: linear-gradient(135deg,#e8833a,#b35a20); }
+  .z10 .zone-icon { background: linear-gradient(135deg,#c94080,#7a2050); }
   .zone-info { flex: 1; min-width: 0; }
   .zone-name { font-size: 13px; font-weight: 600; }
   .zone-desc { font-size: 11px; opacity: 0.75; margin-top: 2px; }
@@ -718,7 +724,7 @@
     <div class="modal">
       <h2>The Blighted Garden</h2>
       <div class="lore">
-        Long ago, a vibrant garden flourished beneath the Ancient Tree. But a creeping blight has drained its color and life. Only a Restorer — wielding the magic of matching essences — can awaken the five sleeping zones and bring the garden back to bloom.
+        Long ago, a vibrant garden flourished beneath the Ancient Tree. But a creeping blight has drained its color and life. Only a Restorer — wielding the magic of matching essences — can awaken the ten sleeping zones and bring the garden back to bloom.
       </div>
       <p>Swap adjacent items to match three or more in a line. Earn XP from every match to grow stronger as a Restorer. Complete each level's collection targets before your moves run out to restore a zone of the garden.</p>
       <button class="btn" id="startBtn">Begin Restoration</button>
@@ -755,7 +761,7 @@
   <div class="modal-backdrop hidden" id="victoryModal">
     <div class="modal">
       <h2>🌸 The Garden Lives Again 🌸</h2>
-      <p>All five zones have been restored. Blossoms unfurl, crystals gleam, and the Ancient Tree sings once more. You are the true Restorer.</p>
+      <p>All ten zones have been restored. Blossoms unfurl, crystals gleam, and the Ancient Tree sings once more. You are the true Restorer.</p>
       <div class="garden-preview" id="victoryPreview"></div>
       <button class="btn" id="restartBtn">Begin Anew</button>
       <div class="celebration" id="celebration"></div>
@@ -770,25 +776,40 @@
   const LEVELS = [
     { targets: { '🍃': 15, '🌸': 10 }, moves: 25, zone: 0 },
     { targets: { '🌸': 12, '🌰': 12 }, moves: 24, zone: 1 },
-    { targets: { '🍃': 15, '🌸': 10, '�': 10 }, moves: 24, zone: 2 },
+    { targets: { '🍃': 15, '🌸': 10, '🍄': 10 }, moves: 24, zone: 2 },
     { targets: { '🍄': 15, '🌰': 15, '💎': 10 }, moves: 22, zone: 3 },
     { targets: { '💎': 20, '🌸': 15, '🍃': 15, '🍄': 10 }, moves: 22, zone: 4 },
+    { targets: { '🍃': 18, '🌰': 18, '💎': 18 }, moves: 22, zone: 5 },
+    { targets: { '🌸': 18, '🍄': 18, '🌰': 18 }, moves: 21, zone: 6 },
+    { targets: { '🍃': 18, '🌸': 18, '🍄': 20, '💎': 18 }, moves: 20, zone: 7 },
+    { targets: { '🌰': 20, '💎': 20, '🍃': 20, '🌸': 20 }, moves: 20, zone: 8 },
+    { targets: { '🍃': 20, '🌸': 20, '🍄': 20, '🌰': 20, '💎': 20 }, moves: 20, zone: 9 },
   ];
 
   const ZONES = [
     { name: 'Ancient Tree', desc: 'The heart of the garden', icon: '🌳', cls: 'z1' },
     { name: 'Mushroom Circle', desc: 'A ring of whispering fungi', icon: '🍄', cls: 'z2' },
     { name: 'Flower Bed', desc: 'Petals of forgotten spring', icon: '🌸', cls: 'z3' },
-    { name: 'Seedling Grove', desc: 'Where new life takes root', icon: '', cls: 'z4' },
+    { name: 'Seedling Grove', desc: 'Where new life takes root', icon: '🌱', cls: 'z4' },
     { name: 'Crystal Spring', desc: 'Waters of renewal', icon: '💎', cls: 'z5' },
+    { name: 'Mossy Ruins', desc: 'Stones reclaimed by nature', icon: '🏛️', cls: 'z6' },
+    { name: 'Firefly Hollow', desc: 'A glade of living lights', icon: '✨', cls: 'z7' },
+    { name: 'Thornveil Passage', desc: 'Where shadows once ruled', icon: '🌑', cls: 'z8' },
+    { name: 'Sun Terrace', desc: 'Warmth returns to the heights', icon: '☀️', cls: 'z9' },
+    { name: 'Bloom Nexus', desc: 'The source of all growth', icon: '🌺', cls: 'z10' },
   ];
 
   const OBSTACLE_CONFIGS = [
     null,
     { vines: 4, stones: 0, stoneHP: 0 },
-    { vines: 3, stones: 3, stoneHP: 1 },
-    { vines: 5, stones: 4, stoneHP: 2 },
+    { vines: 4, stones: 3, stoneHP: 1 },
+    { vines: 5, stones: 4, stoneHP: 1 },
     { vines: 6, stones: 5, stoneHP: 2 },
+    { vines: 6, stones: 5, stoneHP: 2 },
+    { vines: 7, stones: 6, stoneHP: 2 },
+    { vines: 8, stones: 6, stoneHP: 2 },
+    { vines: 9, stones: 7, stoneHP: 3 },
+    { vines: 10, stones: 8, stoneHP: 3 },
   ];
 
   const OBSTACLE_INTROS = [
@@ -812,6 +833,26 @@
       title: '🌿🪨 The Heart of Corruption',
       lore: 'At the Crystal Spring, the blight makes its final stand. Every vine and stone pulses with dark energy, guarding the last traces of color.',
       warning: 'The board is heavily obstructed. Plan your moves carefully — every match must count.',
+    },
+    {
+      title: '🌿🪨 Ruins Entangled',
+      lore: 'The Mossy Ruins are strangled by ancient vines and stones fused with shadow. The blight has had centuries to fortify these walls.',
+      warning: 'Vines and stones are densely packed. Focus on creating chain reactions to clear clusters.',
+    },
+    {
+      title: '🌿🪨 Shadows Deepen',
+      lore: 'Beyond the Firefly Hollow, darkness thickens. Vines coil tighter and stones grow harder, feeding on the fading light around them.',
+      warning: 'Obstacle density is increasing. Look for cascading matches to break through.',
+    },
+    {
+      title: '🌿🪨 The Thornveil Rises',
+      lore: 'A wall of thorns and petrified blight guards the passage ahead. The corruption here is ancient and unyielding.',
+      warning: 'Maximum vine coverage and reinforced stones. Every move counts — plan two steps ahead.',
+    },
+    {
+      title: '🪨 Stones of the Abyss',
+      lore: 'The deepest stones pulse with a dark heartbeat. Three strikes are needed to shatter each one. The blight fights desperately to survive.',
+      warning: 'Blight Stones now require 3 hits to destroy. Prioritize stone-adjacent matches.',
     },
   ];
 
@@ -873,7 +914,7 @@
       this.playerBadge = document.getElementById('playerBadge');
 
       this.level = 0;
-      this.restored = [false,false,false,false,false];
+      this.restored = Array(10).fill(false);
       this.grid = [];
       this.obstacles = [];
       this.selected = null;
@@ -926,7 +967,7 @@
       };
       document.getElementById('restartBtn').onclick = () => {
         document.getElementById('victoryModal').classList.add('hidden');
-        this.restored = [false,false,false,false,false];
+        this.restored = Array(10).fill(false);
         this.renderZones();
         this.startLevel(0);
       };
@@ -1583,6 +1624,11 @@
           z3: 'linear-gradient(135deg,#e88ab3,#a04070)',
           z4: 'linear-gradient(135deg,#c9a24a,#7a5a1c)',
           z5: 'linear-gradient(135deg,#7ec8e3,#2f6a9c)',
+          z6: 'linear-gradient(135deg,#6b7b4f,#3d4a2e)',
+          z7: 'linear-gradient(135deg,#d4a017,#8b6914)',
+          z8: 'linear-gradient(135deg,#6a4c93,#3a2d5c)',
+          z9: 'linear-gradient(135deg,#e8833a,#b35a20)',
+          z10: 'linear-gradient(135deg,#c94080,#7a2050)',
         };
         d.style.background = bgs[z.cls];
         d.textContent = z.icon;
