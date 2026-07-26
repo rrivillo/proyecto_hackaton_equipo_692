@@ -104,41 +104,133 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 4px 10px;
-    background: rgba(0,0,0,0.2);
-    border-radius: 10px;
+    padding: 5px 12px;
+    background: linear-gradient(135deg, rgba(15,40,20,0.55), rgba(30,70,35,0.45));
+    border-radius: 12px;
+    border: 1px solid rgba(168,224,99,0.25);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 4px rgba(0,0,0,0.3);
   }
-  .xp-label { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; color: #d8f5b0; white-space: nowrap; }
+  .xp-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #a8e063;
+    white-space: nowrap;
+    text-shadow: 0 0 6px rgba(168,224,99,0.7);
+    text-transform: uppercase;
+  }
+  /* Outer track — bark-like groove */
   .xp-bar {
     flex: 1;
-    height: 10px;
-    background: rgba(0,0,0,0.4);
-    border-radius: 6px;
-    overflow: hidden;
+    height: 14px;
+    background: linear-gradient(180deg, #0d2210 0%, #142d16 60%, #1a3a1e 100%);
+    border-radius: 7px;
+    overflow: visible;   /* allow glow to bleed out */
     position: relative;
-    border: 1px solid rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow:
+      inset 0 2px 4px rgba(0,0,0,0.6),
+      inset 0 -1px 2px rgba(168,224,99,0.08);
+  }
+  /* Clip the fill inside the rounded track */
+  .xp-bar-inner {
+    position: absolute;
+    inset: 0;
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  /* Milestone notches at 25 / 50 / 75 % */
+  .xp-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 7px;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent 0%,
+        transparent calc(25% - 1px),
+        rgba(255,255,255,0.12) calc(25% - 1px),
+        rgba(255,255,255,0.12) 25%,
+        transparent 25%
+      );
+    pointer-events: none;
+    z-index: 3;
+  }
+  /* Tiny leaf ornament at the leading edge — sits on fill, overflow visible */
+  .xp-fill-leaf {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    line-height: 1;
+    filter: drop-shadow(0 0 5px rgba(168,224,99,1));
+    z-index: 10;
+    pointer-events: none;
+    animation: leafBob 1.8s ease-in-out infinite;
+    transition: left 0.55s cubic-bezier(.2,.8,.3,1.1);
+    margin-left: -7px;
+  }
+  @keyframes leafBob {
+    0%, 100% { transform: translateY(-50%) rotate(-8deg); }
+    50%       { transform: translateY(-55%) rotate(8deg); }
   }
   .xp-fill {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, #a8e063, #ffd966, #ff8ab3);
+    /* Nature gradient: deep forest green → sun-dappled yellow-green → golden magic */
+    background: linear-gradient(90deg,
+      #2d7a2d 0%,
+      #5aaf1a 20%,
+      #a8e063 45%,
+      #d4f06a 62%,
+      #ffd966 80%,
+      #ffb347 100%
+    );
     background-size: 200% 100%;
     border-radius: 6px;
-    transition: width 0.5s cubic-bezier(.2,.8,.3,1.1);
+    transition: width 0.55s cubic-bezier(.2,.8,.3,1.1);
     position: relative;
-    box-shadow: 0 0 8px rgba(168,224,99,0.6);
+    box-shadow:
+      0 0 10px rgba(168,224,99,0.55),
+      0 0 22px rgba(168,224,99,0.25),
+      inset 0 2px 3px rgba(255,255,255,0.35),
+      inset 0 -2px 3px rgba(0,0,0,0.25);
   }
+  /* Animated sunlight shimmer */
   .xp-fill::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
-    animation: shimmer 2s linear infinite;
+    border-radius: 6px;
+    background: linear-gradient(
+      105deg,
+      transparent 25%,
+      rgba(255,255,255,0.45) 50%,
+      transparent 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2.4s ease-in-out infinite;
   }
-  @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+  @keyframes shimmer {
+    0%   { background-position: 200% center; }
+    100% { background-position: -200% center; }
+  }
   .xp-fill.flash { animation: xpFlash 0.6s ease; }
-  @keyframes xpFlash { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.8) drop-shadow(0 0 8px #fff); } }
-  .xp-text { font-size: 11px; font-weight: 600; color: #ffd966; white-space: nowrap; min-width: 60px; text-align: right; }
+  @keyframes xpFlash {
+    0%,100% { filter: brightness(1); }
+    40%     { filter: brightness(2) drop-shadow(0 0 10px #a8e063) drop-shadow(0 0 20px #ffd966); }
+  }
+  .xp-text {
+    font-size: 11px;
+    font-weight: 700;
+    color: #d4f06a;
+    white-space: nowrap;
+    min-width: 60px;
+    text-align: right;
+    text-shadow: 0 0 5px rgba(168,224,99,0.5);
+    letter-spacing: 0.4px;
+  }
 
   main {
     flex: 1;
@@ -149,6 +241,7 @@
   }
   @media (max-width: 780px) {
     main { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+    .garden { max-height: 200px; overflow-y: auto; }
   }
 
   .board-wrap {
@@ -191,6 +284,11 @@
     overflow: hidden;
   }
   .cell:hover { background: rgba(255,255,255,0.12); transform: scale(1.05); }
+  .cell:focus-visible {
+    outline: 2px solid #ffd966;
+    outline-offset: 2px;
+    z-index: 2;
+  }
   .cell.selected {
     background: rgba(255, 230, 120, 0.35);
     box-shadow: 0 0 0 2px #ffd966, 0 0 14px rgba(255,217,102,0.6);
@@ -203,6 +301,17 @@
   }
   .cell.matched .item { animation: pop 0.4s forwards ease-out; }
   .cell.falling .item { animation: fall 0.35s ease-out; }
+  .cell.hint-move-forward .item { animation: hintMoveForward 0.9s ease-in-out; }
+  .cell.hint-move-back .item { animation: hintMoveBack 0.9s ease-in-out; }
+
+  @keyframes hintMoveForward {
+    0%, 100% { transform: translate(0, 0); }
+    45%, 55% { transform: translate(22%, 0) scale(1.08); }
+  }
+  @keyframes hintMoveBack {
+    0%, 100% { transform: translate(0, 0); }
+    45%, 55% { transform: translate(-22%, 0) scale(1.08); }
+  }
 
   .cell.obstacle {
     cursor: not-allowed;
@@ -520,6 +629,11 @@
   .z3 .zone-icon { background: linear-gradient(135deg,#e88ab3,#a04070); }
   .z4 .zone-icon { background: linear-gradient(135deg,#c9a24a,#7a5a1c); }
   .z5 .zone-icon { background: linear-gradient(135deg,#7ec8e3,#2f6a9c); }
+  .z6 .zone-icon { background: linear-gradient(135deg,#6b7b4f,#3d4a2e); }
+  .z7 .zone-icon { background: linear-gradient(135deg,#d4a017,#8b6914); }
+  .z8 .zone-icon { background: linear-gradient(135deg,#6a4c93,#3a2d5c); }
+  .z9 .zone-icon { background: linear-gradient(135deg,#e8833a,#b35a20); }
+  .z10 .zone-icon { background: linear-gradient(135deg,#c94080,#7a2050); }
   .zone-info { flex: 1; min-width: 0; }
   .zone-name { font-size: 13px; font-weight: 600; }
   .zone-desc { font-size: 11px; opacity: 0.75; margin-top: 2px; }
@@ -698,7 +812,7 @@
       <div id="targets"></div>
       <div class="xp-wrap">
         <div class="xp-label">XP</div>
-        <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+        <div class="xp-bar"><div class="xp-bar-inner"><div class="xp-fill" id="xpFill"></div></div><span class="xp-fill-leaf" id="xpLeaf">🌿</span></div>
         <div class="xp-text" id="xpText">0 / 300</div>
       </div>
     </div>
@@ -718,7 +832,7 @@
     <div class="modal">
       <h2>The Blighted Garden</h2>
       <div class="lore">
-        Long ago, a vibrant garden flourished beneath the Ancient Tree. But a creeping blight has drained its color and life. Only a Restorer — wielding the magic of matching essences — can awaken the five sleeping zones and bring the garden back to bloom.
+        Long ago, a vibrant garden flourished beneath the Ancient Tree. But a creeping blight has drained its color and life. Only a Restorer — wielding the magic of matching essences — can awaken the ten sleeping zones and bring the garden back to bloom.
       </div>
       <p>Swap adjacent items to match three or more in a line. Earn XP from every match to grow stronger as a Restorer. Complete each level's collection targets before your moves run out to restore a zone of the garden.</p>
       <button class="btn" id="startBtn">Begin Restoration</button>
@@ -755,7 +869,7 @@
   <div class="modal-backdrop hidden" id="victoryModal">
     <div class="modal">
       <h2>🌸 The Garden Lives Again 🌸</h2>
-      <p>All five zones have been restored. Blossoms unfurl, crystals gleam, and the Ancient Tree sings once more. You are the true Restorer.</p>
+      <p>All ten zones have been restored. Blossoms unfurl, crystals gleam, and the Ancient Tree sings once more. You are the true Restorer.</p>
       <div class="garden-preview" id="victoryPreview"></div>
       <button class="btn" id="restartBtn">Begin Anew</button>
       <div class="celebration" id="celebration"></div>
@@ -770,25 +884,40 @@
   const LEVELS = [
     { targets: { '🍃': 15, '🌸': 10 }, moves: 25, zone: 0 },
     { targets: { '🌸': 12, '🌰': 12 }, moves: 24, zone: 1 },
-    { targets: { '🍃': 15, '🌸': 10, '�': 10 }, moves: 24, zone: 2 },
+    { targets: { '🍃': 15, '🌸': 10, '🍄': 10 }, moves: 24, zone: 2 },
     { targets: { '🍄': 15, '🌰': 15, '💎': 10 }, moves: 22, zone: 3 },
     { targets: { '💎': 20, '🌸': 15, '🍃': 15, '🍄': 10 }, moves: 22, zone: 4 },
+    { targets: { '🍃': 18, '🌰': 18, '💎': 18 }, moves: 22, zone: 5 },
+    { targets: { '🌸': 18, '🍄': 18, '🌰': 18 }, moves: 21, zone: 6 },
+    { targets: { '🍃': 18, '🌸': 18, '🍄': 20, '💎': 18 }, moves: 20, zone: 7 },
+    { targets: { '🌰': 20, '💎': 20, '🍃': 20, '🌸': 20 }, moves: 20, zone: 8 },
+    { targets: { '🍃': 20, '🌸': 20, '🍄': 20, '🌰': 20, '💎': 20 }, moves: 20, zone: 9 },
   ];
 
   const ZONES = [
     { name: 'Ancient Tree', desc: 'The heart of the garden', icon: '🌳', cls: 'z1' },
     { name: 'Mushroom Circle', desc: 'A ring of whispering fungi', icon: '🍄', cls: 'z2' },
     { name: 'Flower Bed', desc: 'Petals of forgotten spring', icon: '🌸', cls: 'z3' },
-    { name: 'Seedling Grove', desc: 'Where new life takes root', icon: '', cls: 'z4' },
+    { name: 'Seedling Grove', desc: 'Where new life takes root', icon: '🌱', cls: 'z4' },
     { name: 'Crystal Spring', desc: 'Waters of renewal', icon: '💎', cls: 'z5' },
+    { name: 'Mossy Ruins', desc: 'Stones reclaimed by nature', icon: '🏛️', cls: 'z6' },
+    { name: 'Firefly Hollow', desc: 'A glade of living lights', icon: '✨', cls: 'z7' },
+    { name: 'Thornveil Passage', desc: 'Where shadows once ruled', icon: '🌑', cls: 'z8' },
+    { name: 'Sun Terrace', desc: 'Warmth returns to the heights', icon: '☀️', cls: 'z9' },
+    { name: 'Bloom Nexus', desc: 'The source of all growth', icon: '🌺', cls: 'z10' },
   ];
 
   const OBSTACLE_CONFIGS = [
     null,
     { vines: 4, stones: 0, stoneHP: 0 },
-    { vines: 3, stones: 3, stoneHP: 1 },
-    { vines: 5, stones: 4, stoneHP: 2 },
+    { vines: 4, stones: 3, stoneHP: 1 },
+    { vines: 5, stones: 4, stoneHP: 1 },
     { vines: 6, stones: 5, stoneHP: 2 },
+    { vines: 6, stones: 5, stoneHP: 2 },
+    { vines: 7, stones: 6, stoneHP: 2 },
+    { vines: 8, stones: 6, stoneHP: 2 },
+    { vines: 9, stones: 7, stoneHP: 3 },
+    { vines: 10, stones: 8, stoneHP: 3 },
   ];
 
   const OBSTACLE_INTROS = [
@@ -812,6 +941,26 @@
       title: '🌿🪨 The Heart of Corruption',
       lore: 'At the Crystal Spring, the blight makes its final stand. Every vine and stone pulses with dark energy, guarding the last traces of color.',
       warning: 'The board is heavily obstructed. Plan your moves carefully — every match must count.',
+    },
+    {
+      title: '🌿🪨 Ruins Entangled',
+      lore: 'The Mossy Ruins are strangled by ancient vines and stones fused with shadow. The blight has had centuries to fortify these walls.',
+      warning: 'Vines and stones are densely packed. Focus on creating chain reactions to clear clusters.',
+    },
+    {
+      title: '🌿🪨 Shadows Deepen',
+      lore: 'Beyond the Firefly Hollow, darkness thickens. Vines coil tighter and stones grow harder, feeding on the fading light around them.',
+      warning: 'Obstacle density is increasing. Look for cascading matches to break through.',
+    },
+    {
+      title: '🌿🪨 The Thornveil Rises',
+      lore: 'A wall of thorns and petrified blight guards the passage ahead. The corruption here is ancient and unyielding.',
+      warning: 'Maximum vine coverage and reinforced stones. Every move counts — plan two steps ahead.',
+    },
+    {
+      title: '🪨 Stones of the Abyss',
+      lore: 'The deepest stones pulse with a dark heartbeat. Three strikes are needed to shatter each one. The blight fights desperately to survive.',
+      warning: 'Blight Stones now require 3 hits to destroy. Prioritize stone-adjacent matches.',
     },
   ];
 
@@ -869,14 +1018,16 @@
       this.zonesEl = document.getElementById('zones');
       this.xpFill = document.getElementById('xpFill');
       this.xpText = document.getElementById('xpText');
+      this.xpLeaf = document.getElementById('xpLeaf');
       this.playerLevelNum = document.getElementById('playerLevelNum');
       this.playerBadge = document.getElementById('playerBadge');
 
       this.level = 0;
-      this.restored = [false,false,false,false,false];
+      this.restored = Array(10).fill(false);
       this.grid = [];
       this.obstacles = [];
       this.selected = null;
+      this.dragging = null;
       this.busy = false;
       this.moves = 0;
       this.collected = {};
@@ -922,11 +1073,14 @@
       };
       document.getElementById('retryBtn').onclick = () => {
         document.getElementById('loseModal').classList.add('hidden');
+        this.totalXP = this.levelStartXP;
+        this.playerLevel = this.levelStartPlayerLevel;
+        this.playerLevelNum.textContent = this.playerLevel;
         this.startLevel(this.level);
       };
       document.getElementById('restartBtn').onclick = () => {
         document.getElementById('victoryModal').classList.add('hidden');
-        this.restored = [false,false,false,false,false];
+        this.restored = Array(10).fill(false);
         this.renderZones();
         this.startLevel(0);
       };
@@ -984,6 +1138,8 @@
 
     beginCurrentLevel() {
       const cfg = LEVELS[this.level];
+      this.levelStartXP = this.totalXP;
+      this.levelStartPlayerLevel = this.playerLevel;
       this.moves = cfg.moves;
       this.collected = {};
       for (const k of Object.keys(cfg.targets)) this.collected[k] = 0;
@@ -1004,7 +1160,11 @@
 
     startHintTimer() {
       if (this.hintTimer) clearTimeout(this.hintTimer);
-      this.hintTimer = setTimeout(() => this.triggerHint(), 8000);
+      this.hintTimer = setTimeout(() => this.triggerHint(), 5000);
+    }
+
+    resetHintTimer() {
+      if (!this.busy) this.startHintTimer();
     }
 
     generateBoard() {
@@ -1110,7 +1270,12 @@
             item.textContent = this.grid[r][c];
             cell.appendChild(item);
           }
+          cell.setAttribute('tabindex', '-1');
+          cell.setAttribute('aria-label', `Cell ${r + 1}, ${c + 1}: ${this.grid[r][c] || 'empty'}`);
           cell.addEventListener('click', () => this.onCellClick(r, c));
+          cell.addEventListener('keydown', (e) => this.onCellKeydown(e, r, c));
+          cell.addEventListener('mousedown', (e) => this.onDragStart(e, r, c));
+          cell.addEventListener('touchstart', (e) => this.onDragStart(e, r, c), { passive: false });
           this.boardEl.appendChild(cell);
         }
       }
@@ -1120,9 +1285,91 @@
       return this.boardEl.children[r * SIZE + c];
     }
 
+    onDragStart(e, r, c) {
+      if (this.busy) return;
+      if (this.obstacles[r][c] !== null) return;
+      this.resetHintTimer();
+      e.preventDefault();
+      this.dragging = { r, c };
+      this.dragStartX = e.clientX || e.touches[0].clientX;
+      this.dragStartY = e.clientY || e.touches[0].clientY;
+
+      const onMove = (ev) => {
+        ev.preventDefault();
+      };
+
+      const onEnd = (ev) => {
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onEnd);
+        document.removeEventListener('touchmove', onMove);
+        document.removeEventListener('touchend', onEnd);
+
+        if (!this.dragging) return;
+
+        let endX, endY;
+        if (ev.changedTouches) {
+          endX = ev.changedTouches[0].clientX;
+          endY = ev.changedTouches[0].clientY;
+        } else {
+          endX = ev.clientX;
+          endY = ev.clientY;
+        }
+
+        const dx = endX - this.dragStartX;
+        const dy = endY - this.dragStartY;
+        const absDx = Math.abs(dx);
+        const absDy = Math.abs(dy);
+
+        // Need minimum drag distance of 10px to register as a swipe
+        if (Math.max(absDx, absDy) < 10) {
+          this.dragging = null;
+          return;
+        }
+
+        let targetR = this.dragging.r;
+        let targetC = this.dragging.c;
+
+        if (absDx > absDy) {
+          targetC += dx > 0 ? 1 : -1;
+        } else {
+          targetR += dy > 0 ? 1 : -1;
+        }
+
+        // Validate target is within bounds
+        if (targetR < 0 || targetR >= SIZE || targetC < 0 || targetC >= SIZE) {
+          this.dragging = null;
+          return;
+        }
+
+        // Don't swap with obstacles
+        if (this.obstacles[targetR][targetC] !== null) {
+          this.dragging = null;
+          return;
+        }
+
+        const fromR = this.dragging.r;
+        const fromC = this.dragging.c;
+        this.dragging = null;
+
+        // Clear any existing selection
+        if (this.selected) {
+          this.getCell(this.selected.r, this.selected.c).classList.remove('selected');
+          this.selected = null;
+        }
+
+        this.trySwap(fromR, fromC, targetR, targetC);
+      };
+
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onEnd);
+      document.addEventListener('touchmove', onMove, { passive: false });
+      document.addEventListener('touchend', onEnd);
+    }
+
     onCellClick(r, c) {
       if (this.busy) return;
       if (this.obstacles[r][c] !== null) return;
+      this.resetHintTimer();
 
       if (!this.selected) {
         this.selected = { r, c };
@@ -1147,25 +1394,94 @@
       this.trySwap(s.r, s.c, r, c);
     }
 
+    onCellKeydown(e, r, c) {
+      if (this.busy || this.obstacles[r][c] !== null) return;
+      
+      switch (e.key) {
+        case 'ArrowUp':
+        case 'w':
+        case 'W':
+          if (r > 0 && this.obstacles[r - 1][c] === null) {
+            e.preventDefault();
+            this.moveSelection(r - 1, c);
+          }
+          break;
+        case 'ArrowDown':
+        case 's':
+        case 'S':
+          if (r < SIZE - 1 && this.obstacles[r + 1][c] === null) {
+            e.preventDefault();
+            this.moveSelection(r + 1, c);
+          }
+          break;
+        case 'ArrowLeft':
+        case 'a':
+        case 'A':
+          if (c > 0 && this.obstacles[r][c - 1] === null) {
+            e.preventDefault();
+            this.moveSelection(r, c - 1);
+          }
+          break;
+        case 'ArrowRight':
+        case 'd':
+        case 'D':
+          if (c < SIZE - 1 && this.obstacles[r][c + 1] === null) {
+            e.preventDefault();
+            this.moveSelection(r, c + 1);
+          }
+          break;
+        case 'Enter':
+        case ' ':
+          e.preventDefault();
+          if (!this.selected) {
+            this.selected = { r, c };
+            this.getCell(r, c).classList.add('selected');
+          } else {
+            const s = this.selected;
+            if (s.r === r && s.c === c) {
+              this.getCell(r, c).classList.remove('selected');
+              this.selected = null;
+            } else if ((Math.abs(s.r - r) + Math.abs(s.c - c)) === 1) {
+              this.getCell(s.r, s.c).classList.remove('selected');
+              this.selected = null;
+              this.trySwap(s.r, s.c, r, c);
+            }
+          }
+          break;
+      }
+    }
+
+    moveSelection(newR, newC) {
+      if (this.selected) {
+        this.getCell(this.selected.r, this.selected.c).classList.remove('selected');
+        this.getCell(this.selected.r, this.selected.c).blur();
+      }
+      this.selected = { r: newR, c: newC };
+      const cell = this.getCell(newR, newC);
+      cell.classList.add('selected');
+      cell.focus();
+    }
+
     async trySwap(r1, c1, r2, c2) {
       this.busy = true;
       this.hintMoves = 0;
       this.hintTimer && clearTimeout(this.hintTimer);
       this.startHintTimer();
       [this.grid[r1][c1], this.grid[r2][c2]] = [this.grid[r2][c2], this.grid[r1][c1]];
+      this.moves--;
       this.refreshCells([[r1,c1],[r2,c2]]);
+      this.updateUI();
       await this.wait(220);
 
       const matches = this.findAllMatches();
       if (matches.length === 0) {
-        [this.grid[r1][c1], this.grid[r2][c2]] = [this.grid[r2][c2], this.grid[r1][c1]];
-        this.refreshCells([[r1,c1],[r2,c2]]);
-        await this.wait(220);
+        if (this.moves <= 0) {
+          setTimeout(() => this.loseLevel(), 400);
+        }
         this.busy = false;
         return;
       }
 
-      this.moves--;
       await this.resolveCascades();
       this.updateUI();
       this.checkEndConditions();
@@ -1412,6 +1728,11 @@
         pct = Math.min(100, Math.max(0, (gained / needed) * 100));
       }
       this.xpFill.style.width = pct + '%';
+      // Move leaf ornament to the fill's leading edge
+      if (this.xpLeaf) {
+        this.xpLeaf.style.left = pct + '%';
+        this.xpLeaf.style.display = pct < 2 ? 'none' : '';
+      }
       if (nextThreshold === Infinity) {
         this.xpText.textContent = `${this.totalXP} XP ★`;
       } else {
@@ -1583,6 +1904,11 @@
           z3: 'linear-gradient(135deg,#e88ab3,#a04070)',
           z4: 'linear-gradient(135deg,#c9a24a,#7a5a1c)',
           z5: 'linear-gradient(135deg,#7ec8e3,#2f6a9c)',
+          z6: 'linear-gradient(135deg,#6b7b4f,#3d4a2e)',
+          z7: 'linear-gradient(135deg,#d4a017,#8b6914)',
+          z8: 'linear-gradient(135deg,#6a4c93,#3a2d5c)',
+          z9: 'linear-gradient(135deg,#e8833a,#b35a20)',
+          z10: 'linear-gradient(135deg,#c94080,#7a2050)',
         };
         d.style.background = bgs[z.cls];
         d.textContent = z.icon;
@@ -1632,6 +1958,11 @@
         }
       }
       
+      for (let i = moves.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [moves[i], moves[j]] = [moves[j], moves[i]];
+      }
+
       for (const m of moves) {
         [this.grid[m.r1][m.c1], this.grid[m.r2][m.c2]] = [this.grid[m.r2][m.c2], this.grid[m.r1][m.c1]];
         const matches = this.findAllMatches();
@@ -1658,41 +1989,28 @@
         this.hintTimer = setTimeout(() => this.triggerHint(), 500);
         return;
       }
-      
+
       const hint = this.findHintMove();
       if (hint) {
         this.hintMoves++;
-        this.busy = true;
-        
+
         const cell1 = this.getCell(hint.r1, hint.c1);
         const cell2 = this.getCell(hint.r2, hint.c2);
-        
-        cell1.style.background = 'rgba(168, 224, 99, 0.4)';
-        cell2.style.background = 'rgba(168, 224, 99, 0.4)';
-        
-        await this.wait(600);
-        
-        [this.grid[hint.r1][hint.c1], this.grid[hint.r2][hint.c2]] = [this.grid[hint.r2][hint.c2], this.grid[hint.r1][hint.c1]];
-        this.refreshCells([[hint.r1,hint.c1],[hint.r2,hint.c2]]);
-        cell1.style.background = '';
-        cell2.style.background = '';
-        
-        await this.wait(220);
-        
-        const matches = this.findAllMatches();
-        if (matches.length === 0) {
-          [this.grid[hint.r1][hint.c1], this.grid[hint.r2][hint.c2]] = [this.grid[hint.r2][hint.c2], this.grid[hint.r1][hint.c1]];
-          this.refreshCells([[hint.r1,hint.c1],[hint.r2,hint.c2]]);
-        } else {
-          this.moves--;
-          await this.resolveCascades();
-          this.updateUI();
-          this.checkEndConditions();
-        }
-        
-        this.busy = false;
+        const horizontal = hint.r1 === hint.r2;
+        const firstClass = horizontal && hint.c1 < hint.c2 || !horizontal && hint.r1 < hint.r2
+          ? 'hint-move-forward'
+          : 'hint-move-back';
+        const secondClass = firstClass === 'hint-move-forward'
+          ? 'hint-move-back'
+          : 'hint-move-forward';
+
+        cell1.classList.add(firstClass);
+        cell2.classList.add(secondClass);
+        await this.wait(900);
+        cell1.classList.remove(firstClass);
+        cell2.classList.remove(secondClass);
       }
-      
+
       this.startHintTimer();
     }
   }
