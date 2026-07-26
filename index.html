@@ -964,6 +964,9 @@
       };
       document.getElementById('retryBtn').onclick = () => {
         document.getElementById('loseModal').classList.add('hidden');
+        this.totalXP = this.levelStartXP;
+        this.playerLevel = this.levelStartPlayerLevel;
+        this.playerLevelNum.textContent = this.playerLevel;
         this.startLevel(this.level);
       };
       document.getElementById('restartBtn').onclick = () => {
@@ -1026,6 +1029,8 @@
 
     beginCurrentLevel() {
       const cfg = LEVELS[this.level];
+      this.levelStartXP = this.totalXP;
+      this.levelStartPlayerLevel = this.playerLevel;
       this.moves = cfg.moves;
       this.collected = {};
       for (const k of Object.keys(cfg.targets)) this.collected[k] = 0;
@@ -1277,16 +1282,20 @@
       this.hintTimer && clearTimeout(this.hintTimer);
       this.startHintTimer();
       [this.grid[r1][c1], this.grid[r2][c2]] = [this.grid[r2][c2], this.grid[r1][c1]];
+      this.moves--;
       this.refreshCells([[r1,c1],[r2,c2]]);
+      this.updateUI();
       await this.wait(220);
 
       const matches = this.findAllMatches();
       if (matches.length === 0) {
+        if (this.moves <= 0) {
+          setTimeout(() => this.loseLevel(), 400);
+        }
         this.busy = false;
         return;
       }
 
-      this.moves--;
       await this.resolveCascades();
       this.updateUI();
       this.checkEndConditions();
