@@ -1,83 +1,20 @@
 import { NextResponse } from 'next/server';
-import { createUser, getUser, generateId } from '@/lib/db';
+import { Player } from '@/lib/db';
 
-/**
- * POST /api/player - Create or get player
- * Body: { name: string, email?: string }
- */
+// POST /api/player — Create a new player
 export async function POST(request) {
   try {
-    const body = await request.json();
-    const { name, email } = body;
+    const body = await request.json().catch(() => ({}));
+    const name = (body.name || 'Restorer').trim().slice(0, 20);
 
-    if (!name || name.trim().length < 2) {
-      return NextResponse.json(
-        { error: 'Name must be at least 2 characters' },
-        { status: 400 }
-      );
-    }
+    const player = await Player.create({ name });
 
-    // Generate ID from name + timestamp
-    const id = generateId();
-    
-    const user = await createUser(id, name.trim(), email);
-
-    return NextResponse.json({ 
-      success: true, 
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        createdAt: user.createdAt,
-      }
-    });
+    return NextResponse.json({
+      success: true,
+      user: { id: player.id, name: player.name },
+    }, { status: 201 });
   } catch (error) {
     console.error('Error creating player:', error);
-    return NextResponse.json(
-      { error: 'Failed to create player' },
-      { status: 500 }
-    );
-  }
-}
-
-/**
- * GET /api/player?[id=xxx] - Get player by ID
- */
-export async function GET(request) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const id = searchParams.get('id');
-
-    if (!id) {
-      return NextResponse.json(
-        { error: 'Player ID required' },
-        { status: 400 }
-      );
-    }
-
-    const user = await getUser(id);
-
-    if (!user) {
-      return NextResponse.json(
-        { error: 'Player not found' },
-        { status: 404 }
-      );
-    }
-
-    return NextResponse.json({ 
-      success: true, 
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        createdAt: user.createdAt,
-      }
-    });
-  } catch (error) {
-    console.error('Error fetching player:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch player' },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }

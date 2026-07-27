@@ -35,7 +35,8 @@ export default function TopScores({ scores = [] }) {
             </span>
             <span className={styles.name}>{entry.name}</span>
             <span className={styles.meta}>Lv.{entry.level}</span>
-            <span className={styles.score}>{entry.score.toLocaleString()}</span>
+            <span className={styles.score}>{entry.score.toLocaleString('en-US')}
+</span>
           </div>
         ))}
       </div>

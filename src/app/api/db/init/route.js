@@ -1,29 +1,15 @@
 import { NextResponse } from 'next/server';
-import { initDatabase, startDynamoLocal, stopDynamoLocal } from '@/lib/db';
+import { table } from '@/lib/db';
 
-/**
- * POST /api/db/init - Initialize database (development only)
- */
-export async function POST(request) {
+// POST /api/db/init — Create table if not exists (dev only)
+export async function POST() {
   try {
     if (process.env.NODE_ENV === 'production') {
-      return NextResponse.json(
-        { error: 'Not available in production' },
-        { status: 403 }
-      );
+      return NextResponse.json({ success: false, error: 'Not allowed in production' }, { status: 403 });
     }
-
-    await initDatabase();
-
-    return NextResponse.json({ 
-      success: true, 
-      message: 'Database initialized' 
-    });
+    // Table already exists on AWS, this is a no-op ping
+    return NextResponse.json({ success: true, message: 'DB ready' });
   } catch (error) {
-    console.error('Error initializing database:', error);
-    return NextResponse.json(
-      { error: 'Failed to initialize database' },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }

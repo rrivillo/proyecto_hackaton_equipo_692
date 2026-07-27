@@ -24,8 +24,21 @@ export class GameEngine {
     this.totalXP = 0;
     this.levelStartXP = 0;
     this.levelStartPlayerLevel = 1;
+    this.userId = null;
 
     this.initObstaclesGrid();
+  }
+
+  // Load saved progress from the database
+  loadProgress(playerData) {
+    if (!playerData) return;
+    this.userId = playerData.userId;
+    this.playerLevel = playerData.playerLevel || 1;
+    this.totalXP = playerData.totalXP || 0;
+    this.level = playerData.currentLevel || 0;
+    this.restored = playerData.restoredZones || Array(10).fill(false);
+    this.dispatch({ type: 'UPDATE_ZONES', restored: [...this.restored] });
+    this.syncUI();
   }
 
   initObstaclesGrid() {
@@ -86,6 +99,8 @@ export class GameEngine {
 
   restart() {
     this.restored = Array(10).fill(false);
+    this.totalXP = 0;
+    this.playerLevel = 1;
     this.dispatch({ type: 'UPDATE_ZONES', restored: [...this.restored] });
     this.startLevel(0);
   }
