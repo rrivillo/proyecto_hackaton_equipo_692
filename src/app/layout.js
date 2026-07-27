@@ -3,13 +3,7 @@ import './globals.css';
 export const metadata = {
   title: 'Garden Restorer',
   description: 'A match-3 puzzle game — restore the blighted garden!',
-};
-
-export const viewport = {
-  width: 'device-width',
-  initialScale: 1.0,
-  maximumScale: 1.0,
-  userScalable: false,
+  viewport: 'width=device-width, initial-scale=1.0, user-scalable=no',
 };
 
 export default function RootLayout({ children }) {
