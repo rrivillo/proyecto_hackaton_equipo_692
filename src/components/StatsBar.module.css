@@ -1,0 +1,68 @@
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 12px;
+  color: #f3f7e8;
+  font-size: 14px;
+  align-items: center;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: rgba(0,0,0,0.15);
+  border-radius: 10px;
+}
+
+.moves { font-weight: 700; }
+.targetItem { display: inline-flex; align-items: center; gap: 4px; }
+
+.xpWrap {
+  flex: 1;
+  min-width: 160px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 10px;
+}
+
+.xpLabel { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; color: #d8f5b0; white-space: nowrap; }
+
+.xpBar {
+  flex: 1;
+  height: 10px;
+  background: rgba(0,0,0,0.4);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.xpFill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #a8e063, #ffd966, #ff8ab3);
+  background-size: 200% 100%;
+  border-radius: 6px;
+  transition: width 0.5s cubic-bezier(.2,.8,.3,1.1);
+  position: relative;
+  box-shadow: 0 0 8px rgba(168,224,99,0.6);
+}
+
+.xpFill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  animation: shimmer 2s linear infinite;
+}
+
+.xpText { font-size: 11px; font-weight: 600; color: #ffd966; white-space: nowrap; min-width: 60px; text-align: right; }

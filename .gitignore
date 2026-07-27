@@ -1,0 +1,67 @@
+# Dependencies
+node_modules/
+
+# Next.js build
+.next/
+out/
+
+# Production
+build/
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Env files
+.env
+.env.local
+.env.production.local
+.env.development.local
+.env.test.local
+.env.*.local
+
+# Lock files - keep package-lock.json if using npm, pnpm-lock.yaml if using pnpm
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+.dynamodb/
+dynamodb-local/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor directories
+.DS_Store
+.Spotlight-V100
+.Trashes
+ehthumbs_v1.db
+Thumbs.db
+
+# Logs
+*.log
+logs/
+*.log.*
+
+# Coverage
+coverage/
+
+# Cache
+.cache/
+.temp/
+tmp/
