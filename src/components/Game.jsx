@@ -11,6 +11,7 @@ import Modal from './Modal';
 import styles from './Game.module.css';
 
 const PLAYER_NAME_KEY = 'garden-restorer-player-name';
+const PLAYER_ID_KEY = 'garden-restorer-player-id';
 const TOP_SCORES_KEY = 'garden-restorer-top-scores';
 
 const normalizeUsername = (value) => value.trim().replace(/\s+/g, ' ').slice(0, 20);
@@ -39,9 +40,12 @@ const initialState = {
   playerLevel: 1,
   totalXP: 0,
   playerName: '',
+  playerId: null,
+  sessionId: null,
   scores: [],
   activeModal: 'start',
   modalData: {},
+  isOffline: false,
 };
 
 function reducer(state, action) {
@@ -61,10 +65,39 @@ function reducer(state, action) {
       return { ...state, playerLevel: action.playerLevel };
     case 'SET_PLAYER_NAME':
       return { ...state, playerName: action.playerName };
+    case 'SET_PLAYER_ID':
+      return { ...state, playerId: action.playerId };
+    case 'SET_SESSION_ID':
+      return { ...state, sessionId: action.sessionId };
     case 'SET_SCORES':
       return { ...state, scores: action.scores };
+    case 'SET_OFFLINE':
+      return { ...state, isOffline: action.isOffline };
+    case 'LOAD_PROGRESS':
+      return { 
+        ...state, 
+        playerLevel: action.playerLevel,
+        totalXP: action.totalXP,
+        restored: action.restored,
+        level: action.currentLevel,
+      };
     default:
       return state;
+  }
+}
+
+// API helpers
+async function apiCall(endpoint, options = {}) {
+  try {
+    const res = await fetch(endpoint, {
+      ...options,
+      headers: { 'Content-Type': 'application/json', ...options.headers },
+    });
+    if (!res.ok) throw new Error(`API error: ${res.status}`);
+    return await res.json();
+  } catch (error) {
+    console.error(`API call failed: ${endpoint}`, error);
+    return null;
   }
 }
 
@@ -74,16 +107,56 @@ export default function Game() {
   const boardRef = useRef(null);
   const wrapRef = useRef(null);
   const scoreSavedRef = useRef(false);
+  const progressSyncRef = useRef(false);
 
+  // Initialize database on mount
   useEffect(() => {
-    try {
-      const savedName = normalizeUsername(localStorage.getItem(PLAYER_NAME_KEY) || '');
-      const savedScores = normalizeScores(JSON.parse(localStorage.getItem(TOP_SCORES_KEY) || '[]'));
-      if (savedName) dispatch({ type: 'SET_PLAYER_NAME', playerName: savedName });
-      dispatch({ type: 'SET_SCORES', scores: savedScores });
-    } catch {
-      dispatch({ type: 'SET_SCORES', scores: [] });
+    async function initDB() {
+      if (process.env.NODE_ENV === 'production') return;
+      await apiCall('/api/db/init', { method: 'POST' });
     }
+    initDB();
+  }, []);
+
+  // Load data from localStorage and backend on mount
+  useEffect(() => {
+    async function loadInitialData() {
+      // Load from localStorage first for quick startup
+      try {
+        const savedName = normalizeUsername(localStorage.getItem(PLAYER_NAME_KEY) || '');
+        const savedId = localStorage.getItem(PLAYER_ID_KEY);
+        const savedScores = normalizeScores(JSON.parse(localStorage.getItem(TOP_SCORES_KEY) || '[]'));
+        
+        if (savedName) dispatch({ type: 'SET_PLAYER_NAME', playerName: savedName });
+        if (savedId) dispatch({ type: 'SET_PLAYER_ID', playerId: savedId });
+        dispatch({ type: 'SET_SCORES', scores: savedScores });
+
+        // Load player progress from backend if ID exists
+        if (savedId) {
+          const progressData = await apiCall(`/api/player/${savedId}/progress`);
+          if (progressData?.success) {
+            const { playerLevel, totalXP, zonesRestored, currentLevel } = progressData.progress;
+            dispatch({ 
+              type: 'LOAD_PROGRESS', 
+              playerLevel, 
+              totalXP, 
+              restored: zonesRestored,
+              currentLevel,
+            });
+          }
+        }
+
+        // Load leaderboard from backend
+        const leaderboardData = await apiCall('/api/leaderboard?limit=10');
+        if (leaderboardData?.success) {
+          dispatch({ type: 'SET_SCORES', scores: leaderboardData.leaderboard });
+        }
+      } catch {
+        dispatch({ type: 'SET_SCORES', scores: [] });
+        dispatch({ type: 'SET_OFFLINE', isOffline: true });
+      }
+    }
+    loadInitialData();
   }, []);
 
   useEffect(() => {
@@ -95,31 +168,136 @@ export default function Game() {
     };
   }, []);
 
+  // Sync progress to backend periodically
   useEffect(() => {
-    if (state.activeModal !== 'victory') {
-      scoreSavedRef.current = false;
-      return;
+    if (!state.playerId || state.isOffline) return;
+
+    const syncInterval = setInterval(async () => {
+      if (!progressSyncRef.current && state.totalXP > 0) {
+        progressSyncRef.current = true;
+        try {
+          await apiCall(`/api/player/${state.playerId}/progress`, {
+            method: 'POST',
+            body: JSON.stringify({
+              totalXP: state.totalXP,
+              playerLevel: state.playerLevel,
+              zonesRestored: state.restored.map((r, i) => r ? i : -1).filter(i => i >= 0),
+              currentLevel: state.level,
+            }),
+          });
+        } finally {
+          progressSyncRef.current = false;
+        }
+      }
+    }, 10000); // Sync every 10 seconds
+
+    return () => clearInterval(syncInterval);
+  }, [state.playerId, state.totalXP, state.playerLevel, state.restored, state.level, state.isOffline]);
+
+  // Handle victory - submit score to backend
+  useEffect(() => {
+    async function handleVictory() {
+      if (state.activeModal !== 'victory') {
+        scoreSavedRef.current = false;
+        return;
+      }
+      if (scoreSavedRef.current || !state.playerName) return;
+
+      scoreSavedRef.current = true;
+
+      // Save to localStorage as backup
+      const score = {
+        id: `${Date.now()}-${state.playerName}`,
+        name: state.playerName,
+        score: state.totalXP,
+        level: state.playerLevel,
+      };
+      const nextScores = normalizeScores([...state.scores, score]);
+      localStorage.setItem(TOP_SCORES_KEY, JSON.stringify(nextScores));
+
+      // Submit to backend if online
+      if (state.playerId && !state.isOffline) {
+        const zonesCompleted = state.restored.filter(Boolean).length;
+        await apiCall('/api/leaderboard', {
+          method: 'POST',
+          body: JSON.stringify({
+            userId: state.playerId,
+            playerName: state.playerName,
+            score: state.totalXP,
+            playerLevel: state.playerLevel,
+            zonesCompleted,
+          }),
+        });
+
+        // End game session
+        if (state.sessionId) {
+          await apiCall(`/api/session/${state.sessionId}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              end: true,
+              score: state.totalXP,
+              zonesCompleted,
+              moves: state.moves,
+            }),
+          });
+        }
+
+        // Reload leaderboard
+        const leaderboardData = await apiCall('/api/leaderboard?limit=10');
+        if (leaderboardData?.success) {
+          dispatch({ type: 'SET_SCORES', scores: leaderboardData.leaderboard });
+        }
+      } else {
+        dispatch({ type: 'SET_SCORES', scores: nextScores });
+      }
     }
-    if (scoreSavedRef.current || !state.playerName) return;
+    handleVictory();
+  }, [state.activeModal, state.playerLevel, state.playerName, state.scores, state.totalXP, state.playerId, state.sessionId, state.isOffline, state.restored, state.moves]);
 
-    scoreSavedRef.current = true;
-    const score = {
-      id: `${Date.now()}-${state.playerName}`,
-      name: state.playerName,
-      score: state.totalXP,
-      level: state.playerLevel,
-    };
-    const nextScores = normalizeScores([...state.scores, score]);
-    localStorage.setItem(TOP_SCORES_KEY, JSON.stringify(nextScores));
-    dispatch({ type: 'SET_SCORES', scores: nextScores });
-  }, [state.activeModal, state.playerLevel, state.playerName, state.scores, state.totalXP]);
-
-  const handleModalAction = useCallback((action, value) => {
+  const handleModalAction = useCallback(async (action, value) => {
     if (action === 'start') {
       const playerName = normalizeUsername(value || '');
       if (playerName.length < 2) return;
+
+      // Save to localStorage
       localStorage.setItem(PLAYER_NAME_KEY, playerName);
       dispatch({ type: 'SET_PLAYER_NAME', playerName });
+
+      // Create player in backend if not exists
+      let playerId = state.playerId || localStorage.getItem(PLAYER_ID_KEY);
+      
+      if (!playerId && !state.isOffline) {
+        const playerData = await apiCall('/api/player', {
+          method: 'POST',
+          body: JSON.stringify({ name: playerName }),
+        });
+        
+        if (playerData?.success) {
+          playerId = playerData.user.id;
+          localStorage.setItem(PLAYER_ID_KEY, playerId);
+          dispatch({ type: 'SET_PLAYER_ID', playerId });
+
+          // Create game session
+          const sessionData = await apiCall('/api/session', {
+            method: 'POST',
+            body: JSON.stringify({ userId: playerId }),
+          });
+          
+          if (sessionData?.success) {
+            dispatch({ type: 'SET_SESSION_ID', sessionId: sessionData.session.id });
+          }
+        }
+      } else if (playerId && !state.sessionId && !state.isOffline) {
+        // Create new session for returning player
+        const sessionData = await apiCall('/api/session', {
+          method: 'POST',
+          body: JSON.stringify({ userId: playerId }),
+        });
+        
+        if (sessionData?.success) {
+          dispatch({ type: 'SET_SESSION_ID', sessionId: sessionData.session.id });
+        }
+      }
     }
 
     dispatch({ type: 'HIDE_MODAL' });
@@ -132,7 +310,7 @@ export default function Game() {
       case 'retry': engine.retry(); break;
       case 'restart': engine.restart(); break;
     }
-  }, []);
+  }, [state.playerId, state.sessionId, state.isOffline]);
 
   return (
     <div className={styles.app}>
