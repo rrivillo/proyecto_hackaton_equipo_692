@@ -4,8 +4,8 @@ import { Table } from 'dynamodb-onetable';
 const client = new DynamoDBClient({
   region: process.env.DDBB_ZONE,
   credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+    accessKeyId: process.env.DDBB_ACCESS_KEY_ID,
+    secretAccessKey: process.env.DDBB_SECRET_ACCESS_KEY,
   },
 });
 
