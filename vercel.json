@@ -12,8 +12,6 @@
   ],
   "env": {
     "AWS_REGION": "us-east-1",
-    "DDBB_ACCESS_KEY_ID": "@aws_access_key_id",
-    "DDBB_SECRET_ACCESS_KEY": "@aws_secret_access_key",
     "NODE_ENV": "production"
   }
 }
