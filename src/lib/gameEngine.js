@@ -17,15 +17,25 @@ export class GameEngine {
     this.busy = false;
     this.moves = 0;
     this.collected = {};
-    this.hintMoves = 0;
-    this.hintTimer = null;
-
     this.playerLevel = 1;
     this.totalXP = 0;
     this.levelStartXP = 0;
     this.levelStartPlayerLevel = 1;
+    this.userId = null;
 
     this.initObstaclesGrid();
+  }
+
+  // Load saved progress from the database
+  loadProgress(playerData) {
+    if (!playerData) return;
+    this.userId = playerData.userId;
+    this.playerLevel = playerData.playerLevel || 1;
+    this.totalXP = playerData.totalXP || 0;
+    this.level = playerData.currentLevel || 0;
+    this.restored = playerData.restoredZones || Array(10).fill(false);
+    this.dispatch({ type: 'UPDATE_ZONES', restored: [...this.restored] });
+    this.syncUI();
   }
 
   initObstaclesGrid() {
@@ -68,14 +78,12 @@ export class GameEngine {
     for (const k of Object.keys(cfg.targets)) this.collected[k] = 0;
     this.selected = null;
     this.busy = false;
-    this.hintMoves = 0;
 
     this.initObstaclesGrid();
     this.generateBoard();
     this.generateObstacles();
     this.renderBoard();
     this.syncUI();
-    this.startHintTimer();
   }
 
   retry() {
@@ -86,6 +94,8 @@ export class GameEngine {
 
   restart() {
     this.restored = Array(10).fill(false);
+    this.totalXP = 0;
+    this.playerLevel = 1;
     this.dispatch({ type: 'UPDATE_ZONES', restored: [...this.restored] });
     this.startLevel(0);
   }
@@ -102,11 +112,6 @@ export class GameEngine {
       playerLevel: this.playerLevel,
       restored: [...this.restored],
     });
-  }
-
-  startHintTimer() {
-    if (this.hintTimer) clearTimeout(this.hintTimer);
-    this.hintTimer = setTimeout(() => this.triggerHint(), 8000);
   }
 
   generateBoard() {
@@ -264,9 +269,6 @@ export class GameEngine {
 
   async trySwap(r1, c1, r2, c2) {
     this.busy = true;
-    this.hintMoves = 0;
-    this.hintTimer && clearTimeout(this.hintTimer);
-    this.startHintTimer();
     [this.grid[r1][c1], this.grid[r2][c2]] = [this.grid[r2][c2], this.grid[r1][c1]];
     this.moves--;
     this.refreshCells([[r1,c1],[r2,c2]]);
@@ -552,65 +554,7 @@ export class GameEngine {
     }
   }
 
-  findHintMove() {
-    const moves = [];
-    for (let r = 0; r < SIZE; r++) {
-      for (let c = 0; c < SIZE; c++) {
-        if (this.obstacles[r][c] !== null) continue;
-        const neighbors = [[r, c+1],[r, c-1],[r+1, c],[r-1, c]];
-        for (const [nr, nc] of neighbors) {
-          if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) continue;
-          if (this.obstacles[nr][nc] !== null) continue;
-          const cellKey = `${Math.min(r,nr)},${Math.min(c,nc)}->${Math.max(r,nr)},${Math.max(c,nc)}`;
-          if (moves.some(m => m.key === cellKey)) continue;
-          moves.push({ key: cellKey, r1: r, c1: c, r2: nr, c2: nc });
-        }
-      }
-    }
-    for (const m of moves) {
-      [this.grid[m.r1][m.c1], this.grid[m.r2][m.c2]] = [this.grid[m.r2][m.c2], this.grid[m.r1][m.c1]];
-      const matches = this.findAllMatches();
-      [this.grid[m.r1][m.c1], this.grid[m.r2][m.c2]] = [this.grid[m.r2][m.c2], this.grid[m.r1][m.c1]];
-      if (matches.length > 0) return m;
-    }
-    return null;
-  }
-
-  async triggerHint() {
-    if (this.busy) { this.hintTimer = setTimeout(() => this.triggerHint(), 500); return; }
-    const hint = this.findHintMove();
-    if (hint) {
-      this.hintMoves++;
-      this.busy = true;
-      const cell1 = this.getCell(hint.r1, hint.c1);
-      const cell2 = this.getCell(hint.r2, hint.c2);
-      cell1.style.background = 'rgba(168, 224, 99, 0.4)';
-      cell2.style.background = 'rgba(168, 224, 99, 0.4)';
-      playSound('hint');
-      await this.wait(600);
-      [this.grid[hint.r1][hint.c1], this.grid[hint.r2][hint.c2]] = [this.grid[hint.r2][hint.c2], this.grid[hint.r1][hint.c1]];
-      this.moves--;
-      this.refreshCells([[hint.r1,hint.c1],[hint.r2,hint.c2]]);
-      cell1.style.background = '';
-      cell2.style.background = '';
-      this.syncUI();
-      await this.wait(220);
-      const matches = this.findAllMatches();
-      if (matches.length === 0) {
-        if (this.moves <= 0) setTimeout(() => this.loseLevel(), 400);
-      } else {
-        await this.resolveCascades();
-        this.syncUI();
-        this.checkEndConditions();
-      }
-      this.busy = false;
-    }
-    this.startHintTimer();
-  }
-
   wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-  destroy() {
-    if (this.hintTimer) clearTimeout(this.hintTimer);
-  }
+  destroy() {}
 }
